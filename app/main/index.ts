@@ -32,9 +32,9 @@ if (!gotTheLock) {
 function getDownloadUrl(): string {
   switch (process.platform) {
     case "win32":
-      return "https://github.com/tom-james-watson/breaktimer-app/releases/latest/download/BreakTimer.exe";
+      return "https://github.com/Lukeesec/breaktimer-app/releases/latest/download/BreakTimer.exe";
     case "linux":
-      return "https://github.com/tom-james-watson/breaktimer-app/releases/latest";
+      return "https://github.com/Lukeesec/breaktimer-app/releases/latest";
     default:
       throw new Error("Download URL should not be called for macOS");
   }

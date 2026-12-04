@@ -136,7 +136,7 @@
     },
     "publish": {
       "provider": "github",
-      "owner": "tom-james-watson",
+      "owner": "Lukeesec",
       "repo": "breaktimer-app",
       "private": false
     }
