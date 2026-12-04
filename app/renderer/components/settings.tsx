@@ -14,6 +14,7 @@ import BreaksCard from "./settings/breaks-card";
 import LongBreakCard from "./settings/long-break-card";
 import SettingsCard from "./settings/settings-card";
 import SettingsHeader from "./settings/settings-header";
+import { mergeSettingsDraft } from "./settings/settings-utils";
 import SkipCard from "./settings/skip-card";
 import SmartBreaksCard from "./settings/smart-breaks-card";
 import SnoozeCard from "./settings/snooze-card";
@@ -148,9 +149,12 @@ export default function SettingsEl() {
   };
 
   const handleSave = async () => {
-    await ipcRenderer.invokeSetSettings(settingsDraft);
+    const current = (await ipcRenderer.invokeGetSettings()) as Settings;
+    const newSettings = mergeSettingsDraft(current, settings, settingsDraft);
+    await ipcRenderer.invokeSetSettings(newSettings);
     toast("Settings saved");
-    setSettings(settingsDraft);
+    setSettings(newSettings);
+    setSettingsDraft(newSettings);
   };
 
   return (
