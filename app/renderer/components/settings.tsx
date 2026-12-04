@@ -11,6 +11,7 @@ import AdvancedCard from "./settings/advanced-card";
 import AudioCard from "./settings/audio-card";
 import BackdropCard from "./settings/backdrop-card";
 import BreaksCard from "./settings/breaks-card";
+import LongBreakCard from "./settings/long-break-card";
 import SettingsCard from "./settings/settings-card";
 import SettingsHeader from "./settings/settings-header";
 import SkipCard from "./settings/skip-card";
@@ -61,6 +62,8 @@ export default function SettingsEl() {
       secondsField = "breakFrequencySeconds";
     } else if (fieldName === "breakLength") {
       secondsField = "breakLengthSeconds";
+    } else if (fieldName === "longBreakLength") {
+      secondsField = "longBreakLengthSeconds";
     } else if (fieldName === "postponeLength") {
       secondsField = "postponeLengthSeconds";
     } else if (fieldName === "idleResetLength") {
@@ -78,6 +81,11 @@ export default function SettingsEl() {
   const handlePostponeLimitChange = (value: string): void => {
     const postponeLimit = Number(value);
     setSettingsDraft({ ...settingsDraft, postponeLimit });
+  };
+
+  const handleLongBreakEveryChange = (value: string): void => {
+    const longBreakEvery = Number(value);
+    setSettingsDraft({ ...settingsDraft, longBreakEvery });
   };
 
   const handleTextChange = (
@@ -160,6 +168,13 @@ export default function SettingsEl() {
               onDateChange={handleDateChange}
               onTextChange={handleTextChange}
               onSwitchChange={handleSwitchChange}
+            />
+
+            <LongBreakCard
+              settingsDraft={settingsDraft}
+              onSwitchChange={handleSwitchChange}
+              onDateChange={handleDateChange}
+              onLongBreakEveryChange={handleLongBreakEveryChange}
             />
 
             <SmartBreaksCard

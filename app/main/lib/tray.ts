@@ -10,6 +10,7 @@ import {
   getBreakTime,
   getTimeSinceLastCompletedBreak,
   isHavingBreak,
+  isLongBreak,
   startBreakNow,
 } from "./breaks";
 import {
@@ -194,14 +195,15 @@ export function buildTray(): void {
   const minsLeft = breakTime?.diff(moment(), "minutes");
 
   let nextBreak = "";
+  const breakName = isLongBreak() ? "long break" : "break";
 
   if (minsLeft !== undefined) {
     if (minsLeft > 1) {
-      nextBreak = `Next break in ${minsLeft} minutes`;
+      nextBreak = `Next ${breakName} in ${minsLeft} minutes`;
     } else if (minsLeft === 1) {
-      nextBreak = `Next break in 1 minute`;
+      nextBreak = `Next ${breakName} in 1 minute`;
     } else {
-      nextBreak = `Next break in less than a minute`;
+      nextBreak = `Next ${breakName} in less than a minute`;
     }
   }
 

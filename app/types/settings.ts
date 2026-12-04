@@ -35,6 +35,9 @@ export interface Settings {
   notificationType: NotificationType;
   breakFrequencySeconds: number;
   breakLengthSeconds: number;
+  longBreakEnabled: boolean;
+  longBreakEvery: number;
+  longBreakLengthSeconds: number;
   postponeLengthSeconds: number;
   postponeLimit: number;
   workingHoursEnabled: boolean;
@@ -75,6 +78,9 @@ export const defaultSettings: Settings = {
   notificationType: NotificationType.Popup,
   breakFrequencySeconds: 28 * 60,
   breakLengthSeconds: 2 * 60,
+  longBreakEnabled: false,
+  longBreakEvery: 4,
+  longBreakLengthSeconds: 10 * 60,
   postponeLengthSeconds: 3 * 60,
   postponeLimit: 0,
   workingHoursEnabled: true,

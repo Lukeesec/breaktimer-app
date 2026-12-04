@@ -95,3 +95,56 @@ describe("system suspension", () => {
     expect(breaks.getTimeSinceLastCompletedBreak()).toBe(0);
   });
 });
+
+describe("long breaks", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.clearAllMocks();
+    harness.settings = {
+      ...defaultSettings,
+      breakLengthSeconds: 60,
+      longBreakEnabled: true,
+      longBreakEvery: 3,
+      longBreakLengthSeconds: 600,
+    };
+  });
+
+  it("makes every nth completed break a long one", async () => {
+    const breaks = await import("./breaks.js");
+    const lengths = [];
+
+    for (let i = 0; i < 6; i++) {
+      const length = breaks.getBreakLengthSeconds();
+      lengths.push(length);
+      breaks.startBreakTracking();
+      breaks.completeBreakTracking(length * 1000);
+    }
+
+    expect(lengths).toEqual([60, 60, 600, 60, 60, 600]);
+  });
+
+  it("does not count a long break cut short", async () => {
+    const breaks = await import("./breaks.js");
+
+    for (let i = 0; i < 2; i++) {
+      breaks.startBreakTracking();
+      breaks.completeBreakTracking(60 * 1000);
+    }
+    breaks.startBreakTracking();
+    breaks.completeBreakTracking(60 * 1000);
+
+    expect(breaks.isLongBreak()).toBe(true);
+  });
+
+  it("is off by default", async () => {
+    harness.settings = { ...defaultSettings, breakLengthSeconds: 60 };
+    const breaks = await import("./breaks.js");
+
+    for (let i = 0; i < 4; i++) {
+      breaks.startBreakTracking();
+      breaks.completeBreakTracking(60 * 1000);
+    }
+
+    expect(breaks.getBreakLengthSeconds()).toBe(60);
+  });
+});

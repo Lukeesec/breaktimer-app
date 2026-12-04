@@ -37,14 +37,25 @@ let startedFromTray = false;
 
 let lastCompletedBreakTime: Date | null = new Date();
 let currentBreakStartTime: Date | null = null;
+let completedBreakCount = 0;
 
 export function getBreakTime(): BreakTime {
   return breakTime;
 }
 
+export function isLongBreak(): boolean {
+  const settings: Settings = getSettings();
+  return (
+    settings.longBreakEnabled &&
+    (completedBreakCount + 1) % settings.longBreakEvery === 0
+  );
+}
+
 export function getBreakLengthSeconds(): number {
   const settings: Settings = getSettings();
-  return settings.breakLengthSeconds;
+  return isLongBreak()
+    ? settings.longBreakLengthSeconds
+    : settings.breakLengthSeconds;
 }
 
 export function getTimeSinceLastBreak(): number | null {
@@ -72,26 +83,26 @@ export function resetTimeSinceLastBreak(context: string): void {
 function markBreakCompleted(context: string): void {
   resetTimeSinceLastBreak(context);
   currentBreakStartTime = null;
+  completedBreakCount++;
 }
 
 export function completeBreakTracking(breakDurationMs: number): void {
   if (!currentBreakStartTime) return;
 
-  const settings = getSettings();
-  const requiredDurationMs = settings.breakLengthSeconds * 1000;
-  const halfRequiredDuration = requiredDurationMs / 2;
+  const requiredSeconds = getBreakLengthSeconds();
+  const halfRequiredDuration = (requiredSeconds * 1000) / 2;
 
   if (breakDurationMs >= halfRequiredDuration) {
     markBreakCompleted(
       `Break completed [duration=${Math.round(
         breakDurationMs / 1000,
-      )}s] [required=${settings.breakLengthSeconds}s]`,
+      )}s] [required=${requiredSeconds}s]`,
     );
   } else {
     log.info(
       `Break too short [duration=${Math.round(
         breakDurationMs / 1000,
-      )}s] [required=${settings.breakLengthSeconds}s]`,
+      )}s] [required=${requiredSeconds}s]`,
     );
   }
 
