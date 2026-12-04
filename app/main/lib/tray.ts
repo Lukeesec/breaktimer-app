@@ -11,6 +11,7 @@ import {
   getTimeSinceLastCompletedBreak,
   isHavingBreak,
   isLongBreak,
+  scheduleNextBreak,
   startBreakNow,
 } from "./breaks";
 import {
@@ -208,15 +209,16 @@ export function buildTray(): void {
   }
 
   const disableEndTime = getDisableEndTime();
+  const nextBreakVisible =
+    breakTime !== null &&
+    inWorkingHours &&
+    settings.breaksEnabled &&
+    !havingBreak;
 
   const contextMenu = Menu.buildFromTemplate([
     {
       label: nextBreak,
-      visible:
-        breakTime !== null &&
-        inWorkingHours &&
-        settings.breaksEnabled &&
-        !havingBreak,
+      visible: nextBreakVisible,
       enabled: false,
     },
     {
@@ -265,6 +267,17 @@ export function buildTray(): void {
         },
       ],
       visible: breaksEnabled,
+    },
+    {
+      label: "Skip next break",
+      visible:
+        nextBreakVisible &&
+        settings.skipBreakEnabled &&
+        !settings.immediatelyStartBreaks,
+      click: () => {
+        log.info("Skip next break selected");
+        scheduleNextBreak();
+      },
     },
     {
       label: "Start break now",
