@@ -96,6 +96,46 @@ describe("system suspension", () => {
   });
 });
 
+describe("screen lock", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-08-24T09:00:00Z"));
+    vi.resetModules();
+    vi.clearAllMocks();
+    harness.getSystemIdleState.mockReturnValue("active");
+    harness.powerMonitor = {
+      getSystemIdleState: harness.getSystemIdleState,
+    };
+    harness.settings = {
+      ...defaultSettings,
+      workingHoursEnabled: false,
+    };
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([45, 60, 61, 90])(
+    "counts a %i minute lock as a break",
+    async (lockMinutes) => {
+      const breaks = await import("./breaks.js");
+      breaks.initBreaks(harness.powerMonitor);
+      vi.advanceTimersByTime(10 * 60 * 1000);
+
+      harness.getSystemIdleState.mockReturnValue("locked");
+      vi.advanceTimersByTime(lockMinutes * 60 * 1000);
+      harness.getSystemIdleState.mockReturnValue("active");
+      vi.advanceTimersByTime(2000);
+
+      expect(breaks.getTimeSinceLastCompletedBreak()).toBeLessThanOrEqual(2);
+      expect(breaks.getBreakTime()?.diff(moment(), "seconds")).toBe(
+        defaultSettings.breakFrequencySeconds - 1,
+      );
+    },
+  );
+});
+
 describe("long breaks", () => {
   beforeEach(() => {
     vi.resetModules();
