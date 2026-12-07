@@ -83,7 +83,7 @@ export const defaultSettings: Settings = {
   longBreakLengthSeconds: 10 * 60,
   postponeLengthSeconds: 3 * 60,
   postponeLimit: 0,
-  workingHoursEnabled: true,
+  workingHoursEnabled: false,
   workingHoursMonday: {
     enabled: true,
     ranges: [defaultWorkingRange],
