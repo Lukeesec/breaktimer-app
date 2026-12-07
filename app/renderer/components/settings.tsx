@@ -110,7 +110,7 @@ export default function SettingsEl() {
     setSettingsDraft({
       ...settingsDraft,
       textColor: "#ffffff",
-      backgroundColor: "#16a085",
+      backgroundColor: "#2c3e50",
       backdropOpacity: 0.7,
     });
   };
